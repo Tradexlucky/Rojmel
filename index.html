@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b3121b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="रोजमेळ">
 <title>रोजमेळ</title>
 <style>
 :root{--red:#b3121b;--red2:#8e0e15;--bg:#fff5f5;--card:#fff;--tx:#2a1214;--mu:#7a5457;--bd:#f0c9cb;--g:#1b7a3a;--gb:#e6f5ea;--rb:#fde8e9;
@@ -324,4 +331,17 @@ $('rf').onchange=rep;$('rt').onchange=rep;$('rk').onchange=rep;$('rs').oninput=r
 $('rsg').onclick=function(ev){
   var b=ev.target.closest('button');if(!b)return;
   rType=b.getAttribute('data-s');
-  Array.prototype.forEach.call($('rsg').children,function(x){x.clas
+  Array.prototype.forEach.call($('rsg').children,function(x){x.className=x===b?'on':''});
+  rep();
+};
+$('rkh').onclick=function(ev){
+  var r=ev.target.closest('.row.k');if(!r)return;
+  var k=r.getAttribute('data-kk');if(k==='0')return;
+  $('rk').value=k;rep();window.scrollTo(0,0);
+};
+quick('m');
+render();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})})}</script>
+</body>
+</html>

@@ -3,13 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#b3121b">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="रोजमेळ">
 <title>रोजमेळ</title>
 <style>
 :root{--red:#b3121b;--red2:#8e0e15;--bg:#fff5f5;--card:#fff;--tx:#2a1214;--mu:#7a5457;--bd:#f0c9cb;--g:#1b7a3a;--gb:#e6f5ea;--rb:#fde8e9;
@@ -97,8 +90,9 @@ select.f{width:100%;font-size:20px;height:58px;border:2px solid var(--bd);border
 <div class="form">
 <div id="eb" class="eb hide"><span>✏️ नोंद बदलत आहात. बदल करून आवक/जावक बटण दाबा</span><button id="ec">रद्द</button></div>
 <input class="f" id="amt" type="number" inputmode="decimal" placeholder="रक्कम ₹">
-<input class="f" id="note" type="text" placeholder="तपशील / खाते (नाव टाइप करा)" autocomplete="off">
+<input class="f" id="note" type="text" placeholder="खाते / पार्टीचे नाव (टाइप करा)" autocomplete="off">
 <div class="sug" id="sug"></div>
+<input class="f" id="rem" type="text" placeholder="नोंद: कशासाठी पैसे दिले/घेतले" autocomplete="off">
 <div class="btns"><button class="bi" id="bi">＋ आवक</button><button class="bo" id="bo">－ जावक</button></div>
 </div>
 <h2>आजच्या नोंदी</h2>
@@ -110,6 +104,7 @@ select.f{width:100%;font-size:20px;height:58px;border:2px solid var(--bd);border
 <textarea id="bk" placeholder="बॅकअप इथे दिसेल / रिस्टोअरसाठी इथे पेस्ट करा"></textarea>
 <button id="bkS">बॅकअप दाखवा</button><button id="bkR">रिस्टोअर</button>
 <p id="msg"></p>
+<button id="wipe" style="width:100%;height:52px;background:var(--red);color:#fff;border:0;font-size:17px;font-weight:700;margin-top:10px">⚠️ सगळा डेटा हटवा</button>
 </details>
 </div>
 
@@ -130,7 +125,7 @@ select.f{width:100%;font-size:20px;height:58px;border:2px solid var(--bd);border
 <div class="two"><div><small>पासून</small><input class="f" type="date" id="rf"></div><div><small>पर्यंत</small><input class="f" type="date" id="rt"></div></div>
 <select class="f" id="rk"><option value="">सर्व खाते</option></select>
 <div class="seg" id="rsg"><button data-s="" class="on">सर्व</button><button data-s="out">जावक</button><button data-s="in">आवक</button></div>
-<input class="f" id="rs" type="text" placeholder="तपशील शोधा" autocomplete="off" style="margin-bottom:0">
+<input class="f" id="rs" type="text" placeholder="नाव किंवा नोंद शोधा" autocomplete="off" style="margin-bottom:0">
 </div>
 <div class="grid" id="rsum"></div>
 <h2>खातेनिहाय</h2><div id="rkh"></div>
@@ -173,7 +168,7 @@ function render(){
 function rowH(e,showDate){
   var kn=e.k?kname(e.k):'',n=e.n||'';
   var title=kn||n||(e.t==='in'?'आवक':'जावक');
-  var sub=(kn&&n&&n!==kn)?n:'';
+  var sub=[(kn&&n&&n!==kn)?n:'',e.r||''].filter(Boolean).join(' • ');
   if(showDate)sub=dmy(e.d)+(sub?' • '+sub:'');
   return '<div class="row '+(e.t==='in'?'i':'o')+'"><div class="n"><b>'+esc(title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div><div class="a">'+(e.t==='in'?'+':'−')+fm(e.a)+'</div><div class="bt"><button class="x ed" data-ed="'+e.id+'">बदला</button><button class="x" data-id="'+e.id+'">हटवा</button></div></div>';
 }
@@ -199,11 +194,11 @@ function mk(name){var id=Date.now()+Math.floor(Math.random()*999);kh.push({id:id
 function add(t){
   var a=parseFloat($('amt').value);
   if(!a||a<=0){$('amt').focus();return}
-  var n=$('note').value.trim(),k=sel;
+  var n=$('note').value.trim(),r=$('rem').value.trim(),k=sel;
   if(!k&&n){kh.forEach(function(x){if(x.name.toLowerCase()===n.toLowerCase())k=x.id})}
-  if(editId){data.forEach(function(x){if(x.id===editId){x.t=t;x.a=a;x.n=n;x.k=k||null}});editId=null;$('eb').classList.add('hide')}
-  else data.push({id:Date.now(),d:cur,t:t,a:a,n:n,k:k||null});
-  save();sel=null;$('amt').value='';$('note').value='';sugg();$('amt').focus();render();
+  if(editId){data.forEach(function(x){if(x.id===editId){x.t=t;x.a=a;x.n=n;x.k=k||null;x.r=r}});editId=null;$('eb').classList.add('hide')}
+  else data.push({id:Date.now(),d:cur,t:t,a:a,n:n,r:r,k:k||null});
+  save();sel=null;$('amt').value='';$('note').value='';$('rem').value='';sugg();$('amt').focus();render();
 }
 $('bi').onclick=function(){add('in')};
 $('bo').onclick=function(){add('out')};
@@ -215,7 +210,7 @@ var armed=null,tm;
 function startEdit(id){
   var e=data.filter(function(x){return String(x.id)===id})[0];if(!e)return;
   editId=e.id;cur=e.d;$('date').value=cur;tab(1);
-  $('amt').value=e.a;$('note').value=e.n||(e.k?kname(e.k):'');sel=e.k||null;
+  $('amt').value=e.a;$('note').value=e.n||(e.k?kname(e.k):'');$('rem').value=e.r||'';sel=e.k||null;
   $('eb').classList.remove('hide');sugg();render();window.scrollTo(0,0);
 }
 function delH(ev){
@@ -226,7 +221,7 @@ function delH(ev){
   armed=id;b.textContent='पक्का?';clearTimeout(tm);tm=setTimeout(function(){armed=null;render()},3000);
 }
 $('list').onclick=delH;
-$('ec').onclick=function(){editId=null;sel=null;$('amt').value='';$('note').value='';$('eb').classList.add('hide');sugg()};
+$('ec').onclick=function(){editId=null;sel=null;$('amt').value='';$('note').value='';$('rem').value='';$('eb').classList.add('hide');sugg()};
 
 /* खाते */
 function tot(id){var i=0,o=0,c=0;data.forEach(function(e){if(e.k===id){c++;e.t==='in'?i+=e.a:o+=e.a}});return{i:i,o:o,c:c}}
@@ -294,7 +289,7 @@ function quick(q){
 function rowR(e){
   var kn=e.k?kname(e.k):'',n=e.n||'';
   var title=kn||n||(e.t==='in'?'आवक':'जावक');
-  var sub=dmy(e.d)+((kn&&n&&n!==kn)?' • '+n:'');
+  var sub=[dmy(e.d),(kn&&n&&n!==kn)?n:'',e.r||''].filter(Boolean).join(' • ');
   return '<div class="row '+(e.t==='in'?'i':'o')+'"><div class="n"><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></div><div class="a">'+(e.t==='in'?'+':'−')+fm(e.a)+'</div></div>';
 }
 function rep(){
@@ -304,7 +299,7 @@ function rep(){
     if(t&&e.d>t)return false;
     if(kk&&String(e.k)!==kk)return false;
     if(rType&&e.t!==rType)return false;
-    if(q){var s=((e.n||'')+' '+(e.k?kname(e.k):'')).toLowerCase();if(s.indexOf(q)<0)return false}
+    if(q){var s=((e.n||'')+' '+(e.r||'')+' '+(e.k?kname(e.k):'')).toLowerCase();if(s.indexOf(q)<0)return false}
     return true;
   });
   var i=0,o=0,by={};
@@ -339,9 +334,20 @@ $('rkh').onclick=function(ev){
   var k=r.getAttribute('data-kk');if(k==='0')return;
   $('rk').value=k;rep();window.scrollTo(0,0);
 };
+var wt;
+$('wipe').onclick=function(){
+  var b=this;
+  if(b.getAttribute('data-a')==='1'){
+    data=[];kh=[];open0=0;sel=null;detail=null;editId=null;save();
+    $('ob').value='';$('bk').value='';b.removeAttribute('data-a');b.textContent='⚠️ सगळा डेटा हटवा';
+    $('eb').classList.add('hide');$('kd').classList.add('hide');$('kl').classList.remove('hide');
+    sugg();fillSel();rep();render();$('msg').textContent='सगळा डेटा हटवला';return;
+  }
+  b.setAttribute('data-a','1');b.textContent='पक्का? सगळे हटेल — पुन्हा दाबा';
+  clearTimeout(wt);wt=setTimeout(function(){b.removeAttribute('data-a');b.textContent='⚠️ सगळा डेटा हटवा'},4000);
+};
 quick('m');
 render();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})})}</script>
 </body>
 </html>

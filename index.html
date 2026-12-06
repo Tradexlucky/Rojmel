@@ -157,7 +157,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;
 function kname(id){for(var i=0;i<kh.length;i++)if(kh[i].id===id)return kh[i].name;return ''}
 function dmy(d){var p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
 var hid=false;try{hid=localStorage.getItem('rojmel_hide')==='1'}catch(e){}
-function M(x){return hid?'₹ ****':'₹'+fm(x)}
+function M(x){return hid?'₹ '+'*'.repeat(String(Math.floor(Math.abs(x))).length+1):'₹'+fm(x)}
 var cur=today();$('date').value=cur;
 
 function render(){
@@ -174,7 +174,7 @@ function render(){
   $('list').innerHTML=h||'<div class="empty">आज अजून नोंद नाही</div>';
   var m=cur.slice(0,7),mi=0,mo=0;
   data.forEach(function(e){if(e.d.slice(0,7)===m){e.t==='in'?mi+=e.a:mo+=e.a}});
-  $('mon').textContent=hid?'या महिन्यात — आवक ₹ **** | जावक ₹ ****':'या महिन्यात — आवक ₹'+fm(mi)+' | जावक ₹'+fm(mo);
+  $('mon').textContent='या महिन्यात — आवक '+M(mi)+' | जावक '+M(mo);
   renderK();
 }
 function rowH(e,showDate){
